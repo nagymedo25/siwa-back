@@ -10,7 +10,7 @@ export const getProducts = async (req, res) => {
       badge: req.query.badge,
       search: req.query.search,
       sort: req.query.sort || 'catalog',
-      limit: req.query.limit ? parseInt(req.query.limit) : 50,
+      limit: req.query.limit ? parseInt(req.query.limit) : 500,
       offset: req.query.offset ? parseInt(req.query.offset) : 0,
       include_inactive: includeInactive
     };

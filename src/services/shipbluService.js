@@ -7,7 +7,9 @@ import { fileURLToPath } from 'url';
 dotenv.config();
 
 const API_KEY = process.env.SHIPBLU_API_KEY;
-const API_URL = process.env.SHIPBLU_API_URL || 'https://api.staging.shipblu.com';
+const isProd = process.env.NODE_ENV === 'production';
+const defaultUrl = isProd ? 'https://api.shipblu.com' : 'https://api.staging.shipblu.com';
+const API_URL = process.env.SHIPBLU_API_URL || defaultUrl;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,6 +21,16 @@ function normalizeArabic(text) {
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ي/g, 'ى');
+}
+
+function formatPhone(phone) {
+  if (!phone) return '01000000000';
+  let clean = phone.replace(/\D/g, '');
+  // Convert 201xxxxxxxxx to 01xxxxxxxxx
+  if (clean.startsWith('20') && clean.length === 12) {
+    clean = '0' + clean.slice(2);
+  }
+  return clean.length >= 10 ? clean : '01000000000';
 }
 
 function findZone(city) {
@@ -60,12 +72,22 @@ export const createShipment = async (order, shippingAddress) => {
   try {
     const targetZone = findZone(shippingAddress.city || '');
 
-    // ShipBlu official payload mapping
+    // ShipBlu official payload mapping matched with historical data
+    let compiledNotes = `Total Items: ${order.items ? order.items.length : 0} \n`;
+    if (order.items && order.items.length > 0) {
+      order.items.forEach(item => {
+        compiledNotes += `| QTY: ${item.quantity} - Title: ${item.product_name}\n`;
+      });
+    }
+    if (order.notes) {
+      compiledNotes += `\nملاحظات العميل: ${order.notes}`;
+    }
+
     const payload = {
       customer: {
         full_name: shippingAddress.name || 'عميل الواحات',
         email: "customer@wahat-sewa.com",
-        phone: shippingAddress.whatsapp || shippingAddress.phone || '01000000000',
+        phone: formatPhone(shippingAddress.whatsapp || shippingAddress.phone),
         address: {
           line_1: shippingAddress.address || 'العنوان غير محدد',
           line_2: shippingAddress.city || 'Cairo',
@@ -78,8 +100,9 @@ export const createShipment = async (order, shippingAddress) => {
         }
       ],
       cash_amount: parseFloat(order.total_amount),
-      order_notes: order.notes || 'لا يوجد ملاحظات',
-      merchant_order_reference: String(order.id)
+      order_notes: compiledNotes,
+      merchant_order_reference: `#${order.id}`,
+      is_customer_allowed_to_open_packages: true // Replicated from real historical data
     };
 
     const response = await axios.post(`${API_URL}/api/v1/delivery-orders/`, payload, {

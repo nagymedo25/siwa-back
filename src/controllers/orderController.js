@@ -82,10 +82,6 @@ export const createOrder = async (req, res) => {
         return res.status(400).json({ error: `Product ${product.name} is not available` });
       }
 
-      if (product.stock < item.quantity) {
-        return res.status(400).json({ error: `Insufficient stock for ${product.name}` });
-      }
-
       const itemTotal = parseFloat(product.price) * item.quantity;
       totalAmount += itemTotal;
 
@@ -165,6 +161,7 @@ export const updateOrderStatus = async (req, res) => {
     // Auto-create ShipBlu shipment if order is approved (processing or confirmed) and has no shipment id yet
     if ((status === 'processing' || status === 'confirmed') && !order.shipblu_shipment_id) {
       try {
+        order.items = await Order.getOrderItems(order.id);
         const sbResponse = await createShipment(order, order.shipping_address);
         shipbluData.shipblu_shipment_id = sbResponse.shipment_id;
         shipbluData.shipblu_tracking_number = sbResponse.tracking_number;

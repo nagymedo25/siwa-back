@@ -10,7 +10,6 @@ export class Product {
       'description',
       'category_id',
       'badge',
-      'stock',
       'sort_order',
       'is_active',
     ];
@@ -20,11 +19,11 @@ export class Product {
     );
   }
 
-  static async create({ name, image_url, price, wholesale_price = 0, description, category_id, badge, stock, sort_order = 0, is_active = true }) {
+  static async create({ name, image_url, price, wholesale_price = 0, description, category_id, badge, sort_order = 0, is_active = true }) {
     const result = await pool.query(
-      `INSERT INTO products (name, image_url, price, wholesale_price, description, category_id, badge, stock, sort_order, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
-      [name, image_url, price, wholesale_price, description, category_id, badge, stock, sort_order, is_active]
+      `INSERT INTO products (name, image_url, price, wholesale_price, description, category_id, badge, sort_order, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+      [name, image_url, price, wholesale_price, description, category_id, badge, sort_order, is_active]
     );
     return result.rows[0];
   }
@@ -94,8 +93,6 @@ export class Product {
       price_asc: 'p.price ASC, p.created_at DESC',
       price_desc: 'p.price DESC, p.created_at DESC',
       name_asc: 'p.name ASC',
-      stock_asc: 'p.stock ASC, p.created_at DESC',
-      stock_desc: 'p.stock DESC, p.created_at DESC',
     };
 
     query += ` ORDER BY ${sortMap[filters.sort] || sortMap.catalog}`;
@@ -148,10 +145,7 @@ export class Product {
   }
 
   static async updateStock(id, quantity) {
-    const result = await pool.query(
-      'UPDATE products SET stock = stock - $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING stock',
-      [quantity, id]
-    );
-    return result.rows[0];
+    // Stock feature disabled, doing nothing
+    return true;
   }
 }

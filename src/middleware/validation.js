@@ -68,7 +68,6 @@ export const productValidation = [
   body('description').optional().trim(),
   body('category_id').optional({ nullable: true, values: 'falsy' }).isUUID(),
   body('badge').optional().isIn(['best_seller', 'featured', 'most_requested', 'new_arrival', 'none']),
-  body('stock').optional().isInt({ min: 0 }),
   body('sort_order').optional().isInt({ min: 0 }),
   handleValidationErrors
 ];

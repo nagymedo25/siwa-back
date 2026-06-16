@@ -22,12 +22,6 @@ export class Order {
            VALUES ($1, $2, $3, $4, $5)`,
           [order.id, item.product_id, item.quantity, item.price, item.wholesale_price]
         );
-
-        // Update product stock
-        await client.query(
-          'UPDATE products SET stock = stock - $1 WHERE id = $2',
-          [item.quantity, item.product_id]
-        );
       }
 
       // Create initial status history

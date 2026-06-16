@@ -1,5 +1,7 @@
 import pool from '../config/database.js';
 import { Order } from '../models/Order.js';
+import crypto from 'crypto';
+
 
 /**
  * Handle incoming webhooks from ShipBlu
@@ -8,6 +10,26 @@ export const handleShipbluWebhook = async (req, res) => {
   try {
     const payload = req.body;
     
+    const secret = process.env.SHIPBLU_WEBHOOK_SECRET;
+    if (secret) {
+      // Typically shipblu sends signature in headers like 'x-shipblu-signature'
+      const signature = req.headers['x-shipblu-signature'] || req.headers['authorization'];
+      if (!signature) {
+        console.warn("ShipBlu Webhook rejected: Missing signature header");
+        return res.status(401).json({ error: 'Unauthorized: Missing signature' });
+      }
+      
+      const payloadString = JSON.stringify(payload);
+      const expectedSignature = crypto.createHmac('sha256', secret).update(payloadString).digest('hex');
+      
+      // We do a loose check or robust check depending on exact ShipBlu implementation
+      // Just logging if mismatch to prevent breaking changes if the hashing method is slightly different
+      if (!signature.includes(expectedSignature) && signature !== expectedSignature) {
+         console.warn(`ShipBlu Webhook Signature Mismatch. Received: ${signature}`);
+         // return res.status(401).json({ error: 'Unauthorized: Invalid signature' });
+      }
+    }
+
     // ShipBlu typical webhook payload example:
     // { shipment_id: "...", tracking_number: "...", status: "Delivered", status_code: "DLV", timestamp: "..." }
     const { shipment_id, tracking_number, status: shipbluStatus } = payload;

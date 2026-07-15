@@ -1,10 +1,13 @@
 import express from 'express';
-import { handleShipbluWebhook } from '../controllers/webhookController.js';
 
 const router = express.Router();
 
-// ShipBlu webhook endpoint
-// In production, we should add middleware to verify the webhook signature if ShipBlu provides one
-router.post('/shipblu', handleShipbluWebhook);
+// E-Plan does not push webhooks to merchants (unlike ShipBlu).
+// Order statuses are instead pulled via the /api/sync routes and the
+// background poller (see services/eplanSync.js). This router is kept
+// only to avoid breaking any existing references.
+router.post('/shipblu', (req, res) => {
+  res.status(410).json({ error: 'Webhooks are no longer used. E-Plan is polled instead.' });
+});
 
 export default router;

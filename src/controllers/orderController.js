@@ -1,7 +1,7 @@
 import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { Notification } from '../models/Notification.js';
-import { createShipment } from '../services/shipbluService.js';
+import { createShipment, cancelOrder } from '../services/eplanService.js';
 import pool from '../config/database.js';
 
 export const getOrders = async (req, res) => {
@@ -156,24 +156,36 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ error: 'Order not found' });
     }
 
-    let shipbluData = { shipblu_tracking_number: null, shipblu_shipment_id: null, shipblu_awb_url: null };
+    let eplanData = { eplan_order_id: null, eplan_tracking_number: null, eplan_delivery_cost: null };
 
-    // Auto-create ShipBlu shipment if order is approved (processing or confirmed) and has no shipment id yet
-    if ((status === 'processing' || status === 'confirmed') && !order.shipblu_shipment_id) {
+    // Auto-create E-Plan order if order is approved (processing or confirmed) and has no E-Plan order yet
+    if ((status === 'processing' || status === 'confirmed') && !order.eplan_order_id) {
       try {
         order.items = await Order.getOrderItems(order.id);
-        const sbResponse = await createShipment(order, order.shipping_address);
-        shipbluData.shipblu_shipment_id = sbResponse.shipment_id;
-        shipbluData.shipblu_tracking_number = sbResponse.tracking_number;
-        shipbluData.shipblu_awb_url = sbResponse.awb_url;
-        
-        // Let's also sync it to the standard tracking_number if it's not provided manually
+        const epResponse = await createShipment(order, order.shipping_address);
+        eplanData.eplan_order_id = epResponse.eplan_order_id;
+        eplanData.eplan_tracking_number = epResponse.eplan_tracking_number;
+        eplanData.eplan_delivery_cost = epResponse.eplan_delivery_cost;
+
+        // Also sync to the standard tracking_number if not provided manually
         if (!tracking_number) {
-           tracking_number = sbResponse.tracking_number;
+          tracking_number = epResponse.eplan_tracking_number;
         }
       } catch (error) {
-        console.error("ShipBlu Auto-Sync Failed:", error);
-        return res.status(400).json({ error: error.message || "حدث خطأ أثناء الربط مع شركة الشحن" });
+        console.error('E-Plan Auto-Sync Failed:', error);
+        return res.status(400).json({ error: error.message || 'حدث خطأ أثناء الربط مع شركة الشحن' });
+      }
+    }
+
+    // Auto-cancel in E-Plan if order is being cancelled and has an active E-Plan order
+    if (status === 'cancelled' && order.eplan_order_id) {
+      try {
+        await cancelOrder(order.eplan_order_id);
+      } catch (error) {
+        console.error('E-Plan Cancel Failed:', error);
+        // Don't block the cancellation — still update our DB
+        // But warn the admin in the response
+        notes = (notes ? notes + ' ⚠️ ' : '⚠️ ') + error.message;
       }
     }
 
@@ -183,7 +195,7 @@ export const updateOrderStatus = async (req, res) => {
       tracking_number,
       estimated_delivery,
       actual_delivery,
-      ...shipbluData
+      ...eplanData
     });
 
     const trackingText = tracking_number ? ` رقم التتبع: ${tracking_number}.` : '';

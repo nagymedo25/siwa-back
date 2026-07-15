@@ -123,6 +123,14 @@ const createTables = async () => {
       ADD COLUMN IF NOT EXISTS shipblu_shipment_id TEXT
     `);
 
+    // Add E-Plan columns (new shipping provider) — old ShipBlu columns are kept for history
+    await client.query(`
+      ALTER TABLE orders
+      ADD COLUMN IF NOT EXISTS eplan_order_id TEXT,
+      ADD COLUMN IF NOT EXISTS eplan_tracking_number TEXT,
+      ADD COLUMN IF NOT EXISTS eplan_delivery_cost DECIMAL(10, 2)
+    `);
+
     // Order status history table
     await client.query(`
       CREATE TABLE IF NOT EXISTS order_status_history (

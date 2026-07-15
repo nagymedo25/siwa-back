@@ -14,6 +14,7 @@ import adminRoutes from './routes/admin.js';
 import notificationRoutes from './routes/notifications.js';
 import shippingRegionRoutes from './routes/shippingRegions.js';
 import webhookRoutes from './routes/webhooks.js';
+import syncRoutes from './routes/sync.js';
 
 dotenv.config();
 
@@ -49,6 +50,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/regions', shippingRegionRoutes);
 app.use('/api/webhooks', webhookRoutes);
+app.use('/api/sync', syncRoutes);
 
 // Error handling
 app.use(notFound);

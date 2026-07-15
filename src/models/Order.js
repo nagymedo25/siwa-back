@@ -105,7 +105,7 @@ export class Order {
     return result.rows;
   }
 
-  static async updateStatus(id, status, changed_by, { notes, tracking_number, estimated_delivery, actual_delivery, shipblu_tracking_number, shipblu_shipment_id, shipblu_awb_url } = {}) {
+  static async updateStatus(id, status, changed_by, { notes, tracking_number, estimated_delivery, actual_delivery, eplan_order_id, eplan_tracking_number, eplan_delivery_cost } = {}) {
     const client = await pool.connect();
 
     try {
@@ -126,13 +126,13 @@ export class Order {
              ELSE actual_delivery
            END,
            notes = COALESCE($5, notes),
-           shipblu_tracking_number = COALESCE($7, shipblu_tracking_number),
-           shipblu_shipment_id = COALESCE($8, shipblu_shipment_id),
-           shipblu_awb_url = COALESCE($9, shipblu_awb_url),
+           eplan_order_id = COALESCE($7, eplan_order_id),
+           eplan_tracking_number = COALESCE($8, eplan_tracking_number),
+           eplan_delivery_cost = COALESCE($9::numeric, eplan_delivery_cost),
            updated_at = CURRENT_TIMESTAMP
          WHERE id = $6
          RETURNING *`,
-        [status, tracking_number || null, estimated_delivery || null, nextActualDelivery, notes || null, id, shipblu_tracking_number || null, shipblu_shipment_id || null, shipblu_awb_url || null]
+        [status, tracking_number || null, estimated_delivery || null, nextActualDelivery, notes || null, id, eplan_order_id || null, eplan_tracking_number || null, eplan_delivery_cost != null ? eplan_delivery_cost : null]
       );
 
       // Add to status history
@@ -150,6 +150,18 @@ export class Order {
     } finally {
       client.release();
     }
+  }
+
+  static async findActiveEplanOrders() {
+    // Orders shipped via E-Plan that are still in an active (non-terminal) state
+    const result = await pool.query(
+      `SELECT * FROM orders
+       WHERE eplan_order_id IS NOT NULL
+         AND status IN ('confirmed', 'processing', 'shipped')
+       ORDER BY created_at DESC`,
+      []
+    );
+    return result.rows;
   }
 
   static async getStatusHistory(order_id) {

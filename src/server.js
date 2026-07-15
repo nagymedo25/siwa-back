@@ -6,6 +6,7 @@ dotenv.config();
 
 import { createServer } from 'http';
 import { initSocket } from './utils/socket.js';
+import { startEplanSync, stopEplanSync } from './services/eplanSync.js';
 
 const DEFAULT_PORT = Number(process.env.PORT || 5000);
 const httpServer = createServer(app);
@@ -42,9 +43,13 @@ await verifyDatabase();
 let server;
 startServer(DEFAULT_PORT);
 
+// Start the E-Plan background status poller
+startEplanSync();
+
 // Graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM signal received: closing HTTP server');
+  stopEplanSync();
   server.close(() => {
     console.log('HTTP server closed');
     pool.end(() => {
@@ -56,6 +61,7 @@ process.on('SIGTERM', () => {
 
 process.on('SIGINT', () => {
   console.log('SIGINT signal received: closing HTTP server');
+  stopEplanSync();
   server.close(() => {
     console.log('HTTP server closed');
     pool.end(() => {

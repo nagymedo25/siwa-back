@@ -6,9 +6,11 @@ export class Product {
       'name',
       'image_url',
       'price',
+      'original_price',
       'wholesale_price',
       'description',
       'category_id',
+      'subcategory_id',
       'badge',
       'sort_order',
       'is_active',
@@ -19,20 +21,38 @@ export class Product {
     );
   }
 
-  static async create({ name, image_url, price, wholesale_price = 0, description, category_id, badge, sort_order = 0, is_active = true }) {
+  static async create({ 
+    name, 
+    image_url, 
+    price, 
+    original_price = null, 
+    wholesale_price = 0, 
+    description, 
+    category_id, 
+    subcategory_id = null, 
+    badge = 'none', 
+    sort_order = 0, 
+    is_active = true 
+  }) {
     const result = await pool.query(
-      `INSERT INTO products (name, image_url, price, wholesale_price, description, category_id, badge, sort_order, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-      [name, image_url, price, wholesale_price, description, category_id, badge, sort_order, is_active]
+      `INSERT INTO products (name, image_url, price, original_price, wholesale_price, description, category_id, subcategory_id, badge, sort_order, is_active)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+      [name, image_url, price, original_price || null, wholesale_price, description, category_id || null, subcategory_id || null, badge, sort_order, is_active]
     );
     return result.rows[0];
   }
 
   static async findById(id) {
     const result = await pool.query(
-      `SELECT p.*, c.name as category_name, c.slug as category_slug
+      `SELECT 
+        p.*, 
+        c.name as category_name, 
+        c.slug as category_slug,
+        sub.name as subcategory_name,
+        sub.slug as subcategory_slug
        FROM products p
        LEFT JOIN categories c ON p.category_id = c.id
+       LEFT JOIN categories sub ON p.subcategory_id = sub.id
        WHERE p.id = $1`,
       [id]
     );
@@ -45,9 +65,12 @@ export class Product {
         p.*,
         c.name as category_name,
         c.slug as category_slug,
+        sub.name as subcategory_name,
+        sub.slug as subcategory_slug,
         COALESCE(sales.total_sold, 0) as total_sold
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
+      LEFT JOIN categories sub ON p.subcategory_id = sub.id
       LEFT JOIN (
         SELECT product_id, COALESCE(SUM(quantity), 0) as total_sold
         FROM order_items
@@ -63,14 +86,26 @@ export class Product {
     }
 
     if (filters.category_id) {
-      query += ` AND p.category_id = $${paramIndex}`;
+      query += ` AND (p.category_id = $${paramIndex} OR p.subcategory_id = $${paramIndex})`;
       params.push(filters.category_id);
       paramIndex++;
     }
 
-    if (filters.category_slug) {
-      query += ` AND c.slug = $${paramIndex}`;
+    if (filters.category_slug && filters.category_slug !== 'all') {
+      query += ` AND (c.slug = $${paramIndex} OR sub.slug = $${paramIndex})`;
       params.push(filters.category_slug);
+      paramIndex++;
+    }
+
+    if (filters.subcategory_id) {
+      query += ` AND p.subcategory_id = $${paramIndex}`;
+      params.push(filters.subcategory_id);
+      paramIndex++;
+    }
+
+    if (filters.subcategory_slug) {
+      query += ` AND sub.slug = $${paramIndex}`;
+      params.push(filters.subcategory_slug);
       paramIndex++;
     }
 
@@ -81,9 +116,25 @@ export class Product {
     }
 
     if (filters.search) {
-      query += ` AND (p.name ILIKE $${paramIndex} OR p.description ILIKE $${paramIndex})`;
+      query += ` AND (p.name ILIKE $${paramIndex} OR p.description ILIKE $${paramIndex} OR c.name ILIKE $${paramIndex} OR sub.name ILIKE $${paramIndex})`;
       params.push(`%${filters.search}%`);
       paramIndex++;
+    }
+
+    if (filters.min_price !== undefined && filters.min_price !== null && filters.min_price !== '') {
+      query += ` AND p.price >= $${paramIndex}`;
+      params.push(Number(filters.min_price));
+      paramIndex++;
+    }
+
+    if (filters.max_price !== undefined && filters.max_price !== null && filters.max_price !== '') {
+      query += ` AND p.price <= $${paramIndex}`;
+      params.push(Number(filters.max_price));
+      paramIndex++;
+    }
+
+    if (filters.on_sale === true || filters.on_sale === 'true') {
+      query += ` AND p.original_price IS NOT NULL AND p.original_price > p.price`;
     }
 
     const sortMap = {
@@ -145,7 +196,6 @@ export class Product {
   }
 
   static async updateStock(id, quantity) {
-    // Stock feature disabled, doing nothing
     return true;
   }
 }

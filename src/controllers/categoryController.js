@@ -2,8 +2,11 @@ import { Category } from '../models/Category.js';
 
 export const getCategories = async (req, res) => {
   try {
-    const categories = await Category.findAll();
-    res.json({ categories });
+    const [categories, tree] = await Promise.all([
+      Category.findAll(),
+      Category.findTree()
+    ]);
+    res.json({ categories, tree });
   } catch (error) {
     console.error('Get categories error:', error);
     res.status(500).json({ error: 'Failed to fetch categories' });

@@ -7,12 +7,17 @@ export const getProducts = async (req, res) => {
     const filters = {
       category_id: req.query.category_id,
       category_slug: req.query.category,
+      subcategory_id: req.query.subcategory_id,
+      subcategory_slug: req.query.subcategory,
       badge: req.query.badge,
       search: req.query.search,
       sort: req.query.sort || 'catalog',
       limit: req.query.limit ? parseInt(req.query.limit) : 500,
       offset: req.query.offset ? parseInt(req.query.offset) : 0,
-      include_inactive: includeInactive
+      include_inactive: includeInactive,
+      min_price: req.query.min_price,
+      max_price: req.query.max_price,
+      on_sale: req.query.on_sale,
     };
 
     const products = await Product.findAll(filters);
@@ -21,7 +26,7 @@ export const getProducts = async (req, res) => {
       products.forEach(p => delete p.wholesale_price);
     }
 
-    res.json({ products });
+    res.json({ products, count: products.length });
   } catch (error) {
     console.error('Get products error:', error);
     res.status(500).json({ error: 'Failed to fetch products' });

@@ -64,9 +64,11 @@ export const productValidation = [
   body('name').trim().notEmpty().withMessage('Product name is required'),
   body('image_url').notEmpty().withMessage('Image URL is required'),
   body('price').isFloat({ min: 0 }).withMessage('Price must be a positive number'),
+  body('original_price').optional({ nullable: true, values: 'falsy' }).isFloat({ min: 0 }).withMessage('Original price must be a positive number'),
   body('wholesale_price').optional().isFloat({ min: 0 }).withMessage('Wholesale price must be a positive number'),
   body('description').optional().trim(),
   body('category_id').optional({ nullable: true, values: 'falsy' }).isUUID(),
+  body('subcategory_id').optional({ nullable: true, values: 'falsy' }).isUUID(),
   body('badge').optional().isIn(['best_seller', 'featured', 'most_requested', 'new_arrival', 'none']),
   body('sort_order').optional().isInt({ min: 0 }),
   handleValidationErrors
@@ -77,6 +79,8 @@ export const categoryValidation = [
   body('slug').trim().notEmpty().withMessage('Slug is required'),
   body('description').optional().trim(),
   body('sort_order').optional().isInt({ min: 0 }),
+  body('icon').optional({ nullable: true }).trim(),
+  body('parent_id').optional({ nullable: true, values: 'falsy' }).isUUID(),
   handleValidationErrors
 ];
 

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "034b2b15-c851-4af5-aef2-24fd0b7bf4c8",
+    "name": "الأعشاب السيوية",
+    "slug": "herbs",
+    "description": "الأعشاب الطبيعية القادمة من واحة سيوة",
+    "created_at": "2026-05-13T15:23:32.597Z",
+    "sort_order": 1
+  },
+  {
+    "id": "149f9d38-84dc-48d6-85cd-e214022b37bb",
+    "name": "الزيوت السيوية",
+    "slug": "oils",
+    "description": "زيوت طبيعية وعطرية عالية الجودة",
+    "created_at": "2026-05-13T15:23:32.597Z",
+    "sort_order": 3
+  },
+  {
+    "id": "1fd7a3d9-f13f-43ab-8f6a-cc844f4d47d3",
+    "name": "التمور السيوية",
+    "slug": "dates",
+    "description": "تمور مختارة من نخيل سيوة",
+    "created_at": "2026-05-13T15:23:32.597Z",
+    "sort_order": 2
+  },
+  {
+    "id": "2830f490-2472-448f-ba4b-48abd2b8f435",
+    "name": "الأكثر مبيعًا",
+    "slug": "best-sellers",
+    "description": "المنتجات الأكثر مبيعًا",
+    "created_at": "2026-05-12T23:56:13.646Z",
+    "sort_order": 0
+  },
+  {
+    "id": "3102dc31-45df-4dd5-8efd-f2ef809fe851",
+    "name": "الوافد الجديد",
+    "slug": "new-arrivals",
+    "description": "المنتجات الجديدة",
+    "created_at": "2026-05-12T23:56:13.646Z",
+    "sort_order": 0
+  },
+  {
+    "id": "597ccff7-fde9-4fa0-8900-e9c07a469869",
+    "name": "العناية والتجميل",
+    "slug": "care",
+    "description": "منتجات العناية الطبيعية المستوحاة من سيوة",
+    "created_at": "2026-05-13T15:23:32.597Z",
+    "sort_order": 4
+  },
+  {
+    "id": "9097f28e-ffd5-4a6b-9243-427daae23c4e",
+    "name": "الأباجورات السيوية",
+    "slug": "lamps",
+    "description": "منتجات ديكور وإضاءة بروح الواحة",
+    "created_at": "2026-05-13T15:23:32.597Z",
+    "sort_order": 5
+  },
+  {
+    "id": "9f0569ba-5617-4823-b3ef-9e7e20bdbf50",
+    "name": "الأكثر طلبًا",
+    "slug": "most-requested",
+    "description": "المنتجات الأكثر طلبًا",
+    "created_at": "2026-05-12T23:56:13.646Z",
+    "sort_order": 0
+  },
+  {
+    "id": "a001ef31-71a4-4cf5-8602-52737304daa5",
+    "name": "الشموع",
+    "slug": "candles",
+    "description": "شموع عطرية ولمسات منزلية دافئة",
+    "created_at": "2026-05-13T15:23:32.597Z",
+    "sort_order": 6
+  }
+]

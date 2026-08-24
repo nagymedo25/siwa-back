@@ -7,17 +7,19 @@ const { Pool } = pg;
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' 
-    ? { rejectUnauthorized: false } 
-    : (process.env.DATABASE_URL?.includes('sslmode=') ? undefined : false),
+  ssl: {
+    rejectUnauthorized: false,
+  },
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 15000,
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10000,
 });
 
-// Remove pool.on('connect') to prevent log spam. 
-// Server.js already verifies connection on startup.
-
+// Prevent unhandled errors from idle clients disconnecting
 pool.on('error', (err) => {
-  console.error('Unexpected error on idle client', err);
-  process.exit(-1);
+  console.warn('Database pool idle client warning (will reconnect on next query):', err.message);
 });
 
 export default pool;

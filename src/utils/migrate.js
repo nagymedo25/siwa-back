@@ -167,7 +167,26 @@ const createTables = async () => {
       )
     `);
 
+    // Banners table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS banners (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        title TEXT NOT NULL,
+        subtitle TEXT DEFAULT '',
+        image_url TEXT DEFAULT '',
+        link_url TEXT DEFAULT '/shop',
+        link_type TEXT DEFAULT 'general',
+        cta_text TEXT DEFAULT 'اكتشف العرض الآن',
+        position TEXT DEFAULT 'mid',
+        sort_order INTEGER DEFAULT 0,
+        is_active BOOLEAN DEFAULT true,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
     // Create indexes for better performance
+    await client.query('CREATE INDEX IF NOT EXISTS idx_banners_active ON banners(is_active, sort_order)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_products_badge ON products(badge)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active)');

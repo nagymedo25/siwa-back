@@ -12,9 +12,22 @@ const DEFAULT_PORT = Number(process.env.PORT || 5000);
 const httpServer = createServer(app);
 const io = initSocket(httpServer);
 
-async function verifyDatabase() {
-  const result = await pool.query('SELECT NOW()');
-  console.log('✅ Database connection verified.');
+async function verifyDatabase(retries = 3, delay = 2000) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const result = await pool.query('SELECT NOW()');
+      console.log('✅ Database connection verified.');
+      return;
+    } catch (err) {
+      console.warn(`⚠️ Database connection attempt ${i + 1}/${retries} failed:`, err.message);
+      if (i < retries - 1) {
+        await new Promise((res) => setTimeout(res, delay));
+      } else {
+        console.error('❌ Could not establish database connection on startup:', err.message);
+        throw err;
+      }
+    }
+  }
 }
 
 function startServer(port, retriesLeft = 5) {

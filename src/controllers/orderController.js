@@ -108,7 +108,7 @@ export const createOrder = async (req, res) => {
 
     // Create order
     const order = await Order.create({
-      user_id: req.user.id,
+      user_id: req.user?.id || null,
       items: validatedItems,
       total_amount: finalTotal,
       shipping_cost: shippingCost,
@@ -116,22 +116,27 @@ export const createOrder = async (req, res) => {
       notes
     });
 
-    // Create notification for user
-    await Notification.create({
-      user_id: req.user.id,
-      type: 'order_update',
-      title: 'تم استلام طلبك',
-      message: `تم استلام طلبك بنجاح. رقم الطلب: ${order.id}`
-    });
+    // Create notification for user if authenticated
+    if (req.user?.id) {
+      await Notification.create({
+        user_id: req.user.id,
+        type: 'order_update',
+        title: 'تم استلام طلبك',
+        message: `تم استلام طلبك بنجاح. رقم الطلب: ${order.id}`
+      });
+    }
 
     // Create notification for admin
     const adminUsers = await pool.query('SELECT id FROM users WHERE role = $1', ['admin']);
+    const customerIdentifier = shipping_address?.name 
+      ? `${shipping_address.name} (${shipping_address.whatsapp || ''})`
+      : 'عميل جديد';
     for (const admin of adminUsers.rows) {
       await Notification.create({
         user_id: admin.id,
         type: 'order_update',
         title: 'طلب جديد',
-        message: `تم استلام طلب جديد. رقم الطلب: ${order.id}`
+        message: `تم استلام طلب جديد من ${customerIdentifier}. رقم الطلب: ${order.id}`
       });
     }
 

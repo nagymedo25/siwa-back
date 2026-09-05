@@ -11,7 +11,7 @@ import { requireAdmin } from '../middleware/admin.js';
 
 const router = express.Router();
 
-router.get('/', authenticate, getRegions);
+router.get('/', getRegions);
 router.post('/', authenticate, requireAdmin, regionValidation, createRegion);
 router.put('/:id', authenticate, requireAdmin, regionValidation, updateRegion);
 router.delete('/:id', authenticate, requireAdmin, deleteRegion);

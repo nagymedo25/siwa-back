@@ -14,11 +14,18 @@ export class Product {
       'badge',
       'sort_order',
       'is_active',
+      'variants',
     ];
 
-    return Object.fromEntries(
+    const filtered = Object.fromEntries(
       Object.entries(input).filter(([key, value]) => allowedFields.includes(key) && value !== undefined)
     );
+
+    if (filtered.variants !== undefined && Array.isArray(filtered.variants)) {
+      filtered.variants = JSON.stringify(filtered.variants);
+    }
+
+    return filtered;
   }
 
   static async create({ 
@@ -32,12 +39,14 @@ export class Product {
     subcategory_id = null, 
     badge = 'none', 
     sort_order = 0, 
-    is_active = true 
+    is_active = true,
+    variants = []
   }) {
+    const variantsJson = JSON.stringify(Array.isArray(variants) ? variants : []);
     const result = await pool.query(
-      `INSERT INTO products (name, image_url, price, original_price, wholesale_price, description, category_id, subcategory_id, badge, sort_order, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
-      [name, image_url, price, original_price || null, wholesale_price, description, category_id || null, subcategory_id || null, badge, sort_order, is_active]
+      `INSERT INTO products (name, image_url, price, original_price, wholesale_price, description, category_id, subcategory_id, badge, sort_order, is_active, variants)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
+      [name, image_url, price, original_price || null, wholesale_price, description, category_id || null, subcategory_id || null, badge, sort_order, is_active, variantsJson]
     );
     return result.rows[0];
   }

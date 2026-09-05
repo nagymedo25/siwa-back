@@ -7,14 +7,14 @@ import {
   getOrderHistory
 } from '../controllers/orderController.js';
 import { orderValidation, orderStatusValidation } from '../middleware/validation.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, optionalAuth } from '../middleware/auth.js';
 import { requireAdmin } from '../middleware/admin.js';
 
 const router = express.Router();
 
 router.get('/', authenticate, getOrders);
 router.get('/:id', authenticate, getOrder);
-router.post('/', authenticate, orderValidation, createOrder);
+router.post('/', optionalAuth, orderValidation, createOrder);
 router.put('/:id/status', authenticate, requireAdmin, orderStatusValidation, updateOrderStatus);
 router.get('/:id/history', authenticate, getOrderHistory);
 

@@ -47,7 +47,7 @@ export class Banner {
     if (position) {
       if (position === 'home') {
         const result = await pool.query(
-          "SELECT * FROM banners WHERE position IN ('mid', 'bottom') ORDER BY sort_order ASC, created_at DESC"
+          "SELECT * FROM banners WHERE position IN ('top', 'mid', 'bottom') ORDER BY sort_order ASC, created_at DESC"
         );
         return result.rows;
       }
@@ -65,7 +65,7 @@ export class Banner {
     if (position) {
       if (position === 'home') {
         const result = await pool.query(
-          "SELECT * FROM banners WHERE is_active = true AND position IN ('mid', 'bottom') ORDER BY sort_order ASC, created_at DESC"
+          "SELECT * FROM banners WHERE is_active = true AND position IN ('top', 'mid', 'bottom') ORDER BY sort_order ASC, created_at DESC"
         );
         return result.rows;
       }

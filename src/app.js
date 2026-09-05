@@ -16,6 +16,8 @@ import shippingRegionRoutes from './routes/shippingRegions.js';
 import webhookRoutes from './routes/webhooks.js';
 import syncRoutes from './routes/sync.js';
 import bannerRoutes from './routes/banners.js';
+import feedRoutes from './routes/feed.js';
+import trackingRoutes from './routes/tracking.js';
 
 dotenv.config();
 
@@ -53,6 +55,8 @@ app.use('/api/regions', shippingRegionRoutes);
 app.use('/api/webhooks', webhookRoutes);
 app.use('/api/sync', syncRoutes);
 app.use('/api/banners', bannerRoutes);
+app.use('/api/feed', feedRoutes);
+app.use('/api/tracking', trackingRoutes);
 
 // Error handling
 app.use(notFound);
